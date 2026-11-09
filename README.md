@@ -36,10 +36,6 @@ flowchart LR
 
 Run everything from the repo folder.
 
-```
-my_ip = "1.2.3.4/32"
-```
-
 1. Build the image. It takes about 5-10 minutes.
 
 ```
@@ -94,7 +90,7 @@ This deletes the servers and the network. The images (AMIs) stay. Delete old one
 
 - A private network 10.0.0.0/16 with one subnet 10.0.1.0/24
 - Internet access for the subnet
-- A firewall: SSH only from your IP, servers can talk to each other
+- A firewall: SSH on port 2222 from the IPs in `my_ip`, servers can talk to each other
 - 3 servers (t3.micro): web, db, deploy
 - The `inventory` file with the server IPs
 
@@ -102,7 +98,7 @@ This deletes the servers and the network. The images (AMIs) stay. Delete old one
 
 - SSH keys: `group_vars/all.yaml`
 - SSH port: `group_vars/all.yaml` and `terraform/main.tf`. Both must be the same.
-- Your IP: `terraform/terraform.tfvars`
+- Who can connect with SSH: `my_ip` in `terraform/terraform.tfvars`
 - Server list: `servers` in `terraform/main.tf`
 
 ## After changes
@@ -129,5 +125,5 @@ This deletes the servers and the network. The images (AMIs) stay. Delete old one
 
 - Ansible says UNREACHABLE: the servers are still starting. Wait and try again.
 - Terraform can't find the AMI: build the image first (step 2).
-- SSH does not connect: check that your IP in `terraform.tfvars` is correct.
+- SSH does not connect: check `my_ip` in `terraform.tfvars` and that you use port 2222.
 - SSH says "Too many authentication failures": use `ssh -p 2222 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes ubuntu@<server ip>`.

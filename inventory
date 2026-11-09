@@ -1,5 +1,9 @@
+    [db]
+13.50.225.133
 
+    [deploy]
+16.192.188.156
 
-[web-server]
-[db-server]
-[deploy-server]
+    [web]
+16.192.153.5
+

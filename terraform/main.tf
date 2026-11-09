@@ -41,7 +41,7 @@ provider "aws" {
 # terraform.tfvars (loaded automatically). No default = must be set.
 # ---------------------------------------------------------------------
 
-# Your public IP as CIDR, e.g. "1.2.3.4/32". Only this IP may SSH in.
+# Who may SSH in: "0.0.0.0/0" = any IP, "1.2.3.4/32" = only that IP.
 variable "my_ip" {
   type = string
 }
@@ -120,7 +120,7 @@ resource "aws_security_group" "servers" {
   name   = "gritt-servers"
   vpc_id = aws_vpc.main.id # a security group belongs to one VPC
 
-  # SSH on your custom port, only from your IP.
+  # SSH on your custom port, from the addresses in my_ip.
   ingress {
     from_port   = var.ssh_port
     to_port     = var.ssh_port
