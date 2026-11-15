@@ -128,6 +128,14 @@ resource "aws_security_group" "servers" {
     cidr_blocks = [var.my_ip]
   }
 
+  # HTTP (nginx): agama on web, Grafana and Prometheus on deploy.
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = [var.my_ip]
+  }
+
   # All traffic between servers that have this same security group.
   # protocol "-1" = every protocol (ping too); ports must then be 0.
   ingress {
@@ -173,17 +181,12 @@ resource "aws_instance" "server" {
 # 7. ANSIBLE INVENTORY
 # Written to ../inventory once the servers have IPs, and rewritten
 # whenever the IPs change. Edit this template, never the file itself.
+# Hosts are named web1, db1, deploy1 (the course roles use names for DNS).
 # path.module = the folder this file is in.
 # ---------------------------------------------------------------------
 resource "local_file" "inventory" {
   filename = "${path.module}/../inventory"
-  content  = <<-EOT
-    %{ for role, server in aws_instance.server ~}
-    [${role}]
-    ${server.public_ip}
-
-    %{ endfor ~}
-  EOT
+  content  = join("\n", [for role, server in aws_instance.server : "[${role}]\n${role}1 ansible_host=${server.public_ip}\n"])
 }
 
 
