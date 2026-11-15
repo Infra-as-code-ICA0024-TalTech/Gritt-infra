@@ -1,0 +1,25 @@
+- name: Install uwsgi thing
+  ansible.builtin.apt:
+    name:
+     - uwsgi-plugin-python3
+     - uwsgi
+    state: present
+
+- name: setup config file for agama uwsgi
+  ansible.builtin.template:
+    src: agama.ini.j2
+    dest: /etc/uwsgi/apps-enabled/agama.ini
+    owner: agama
+    mode: 0400
+  no_log: true
+  notify: Restart uWSGI
+
+- name: Start uWSGI
+  ansible.builtin.service:
+    name: uwsgi
+    state: started
+    enabled: true
+
+- name: Restart uWSGI now if config changed
+  ansible.builtin.meta: flush_handlers #by default handlers run at end of play, with that thing its activating all handlers right now
+

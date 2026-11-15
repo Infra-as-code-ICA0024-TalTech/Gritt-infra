@@ -1,0 +1,41 @@
+---
+
+  - name: Initial setup
+    hosts: all
+    roles:
+      - exporters
+
+  - name: install dns server
+    hosts: dns_servers
+    roles:
+      - bind
+
+  - name: apply usage of dns server
+    hosts: all
+    roles:
+      - dns_clients
+
+  - name: install agama and uwsgi
+    hosts: web_servers
+    roles:
+      - agama
+      - uwsgi
+  - name: install nginx with needed configs on servers
+    hosts: nginx_servers
+    roles:
+      - nginx
+
+  - name: install db and bind
+    hosts: db_servers
+    roles:
+      - mysql
+
+  - name: install prometheus server
+    hosts: prometheus_servers
+    roles:
+      - prometheus
+
+  - name: isntall grafana
+    hosts: grafana_servers
+    roles:
+      - grafana
