@@ -1,8 +1,37 @@
 ---
-- name: Install nginx
+- name: Install nginx and apache2-utils
   ansible.builtin.apt:
-    name: nginx
+    name:
+      - nginx
+      - apache2-utils
     state: present
+
+- name: Check Prometheus basic auth credentials
+  ansible.builtin.command:
+    cmd: "htpasswd -vi /etc/nginx/.htpasswd {{ prometheus_user | quote }}"
+    stdin: "{{ prometheus_password }}"
+  register: htpasswd_check
+  changed_when: false
+  failed_when: false
+  no_log: true
+  when: inventory_hostname in groups['prometheus_servers']
+
+- name: Create or update Prometheus basic auth file
+  ansible.builtin.command:
+    cmd: "htpasswd -ciB /etc/nginx/.htpasswd {{ prometheus_user | quote }}"
+    stdin: "{{ prometheus_password }}"
+  no_log: true
+  when:
+    - inventory_hostname in groups['prometheus_servers']
+    - htpasswd_check.rc != 0
+
+- name: Set permissions on Prometheus basic auth file
+  ansible.builtin.file:
+    path: /etc/nginx/.htpasswd
+    owner: root
+    group: www-data
+    mode: '0640'
+  when: inventory_hostname in groups['prometheus_servers']
 
 - name: Configure nginx
   ansible.builtin.template:

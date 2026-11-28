@@ -23,7 +23,9 @@ server {
 
     {% if inventory_hostname in groups['prometheus_servers'] %}
     location /prometheus {
-    proxy_pass http://localhost:9090;
+        auth_basic "Prometheus";
+        auth_basic_user_file /etc/nginx/.htpasswd;
+        proxy_pass http://localhost:9090;
     }
     {% endif %}
 

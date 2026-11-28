@@ -2,3 +2,7 @@
 .terraform/
 *.tfstate
 *.tfstate.backup
+*.tfvars
+.vault_pass.tmp
+inventory
+

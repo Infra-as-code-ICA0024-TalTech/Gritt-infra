@@ -6,7 +6,6 @@
 - name: Install main services for server
   ansible.builtin.apt:
     name:
-      - docker.io
       - python3
       - curl
 

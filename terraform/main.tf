@@ -41,16 +41,19 @@ provider "aws" {
 # terraform.tfvars (loaded automatically). No default = must be set.
 # ---------------------------------------------------------------------
 
-# Who may SSH in: "0.0.0.0/0" = any IP, "1.2.3.4/32" = only that IP.
+# Who may SSH in (e.g. "203.0.113.10/32"). Must not be open to 0.0.0.0/0.
 variable "my_ip" {
   type = string
+
+  validation {
+    condition     = can(cidrhost(var.my_ip, 0)) && var.my_ip != "0.0.0.0/0"
+    error_message = "my_ip must be a specific CIDR block (e.g. 203.0.113.10/32), not 0.0.0.0/0."
+  }
 }
 
-# SSH port. Must match ssh_port in ../group_vars/all.yaml,
-# otherwise the firewall opens a different port than sshd listens on.
-variable "ssh_port" {
-  type    = number
-  default = 2222
+# SSH port is read from ../group_vars/all.yaml so Packer, Terraform, and Ansible share one value.
+locals {
+  ssh_port = yamldecode(file("${path.module}/../group_vars/all.yaml")).ssh_port
 }
 
 # One server per name. The name becomes its Role tag and inventory group.
@@ -75,8 +78,6 @@ data "aws_ami" "golden" {
     values = ["golden-image-German-*"] # Packer's ami_name; * = timestamp
   }
 }
-
-
 # ---------------------------------------------------------------------
 # 4. NETWORK
 # Your own private network instead of AWS's default VPC.
@@ -122,18 +123,18 @@ resource "aws_security_group" "servers" {
 
   # SSH on your custom port, from the addresses in my_ip.
   ingress {
-    from_port   = var.ssh_port
-    to_port     = var.ssh_port
+    from_port   = local.ssh_port
+    to_port     = local.ssh_port
     protocol    = "tcp"
     cidr_blocks = [var.my_ip]
   }
 
-  # HTTP (nginx): agama on web, Grafana and Prometheus on deploy.
+  # HTTP (nginx): public AGAMA app on web; authenticated Grafana and Prometheus on deploy.
   ingress {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = [var.my_ip]
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   # All traffic between servers that have this same security group.

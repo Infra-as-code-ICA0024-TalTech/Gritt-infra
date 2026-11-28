@@ -10,5 +10,9 @@ datasources:
     type: prometheus
     access: proxy
     url: "http://{{ groups['prometheus_servers'][0] }}/prometheus"
+    basicAuth: true
+    basicAuthUser: "{{ prometheus_user }}"
+    secureJsonData:
+      basicAuthPassword: "{{ prometheus_password }}"
     isDefault: true
     editable: false

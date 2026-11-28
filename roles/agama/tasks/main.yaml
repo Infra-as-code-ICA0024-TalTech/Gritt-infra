@@ -3,7 +3,6 @@
     name: "agama"
     state: present
     shell: /bin/bash
-    groups: sudo
     create_home: yes
 
 - name: Create directory for agama app
