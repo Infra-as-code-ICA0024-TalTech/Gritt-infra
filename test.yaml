@@ -67,6 +67,12 @@
         - prometheus-nginx-exporter
       changed_when: false
 
+    - name: Wait for Prometheus to listen on port 9090
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 9090
+        timeout: 30
+
     - name: Verify unauthenticated Prometheus access is rejected with 401
       ansible.builtin.uri:
         url: "http://{{ ansible_host }}/prometheus/-/healthy"
@@ -115,12 +121,22 @@
         - prometheus-nginx-exporter
       changed_when: false
 
+    - name: Wait for Grafana to listen on port 3000
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 3000
+        timeout: 60
+
     - name: Check Grafana health endpoint returns 200
       ansible.builtin.uri:
         url: "http://{{ ansible_host }}/grafana/api/health"
         status_code: 200
       delegate_to: localhost
       become: false
+      register: grafana_health
+      retries: 10
+      delay: 3
+      until: grafana_health.status == 200
 
     - name: Verify anonymous Grafana access is rejected with 401
       ansible.builtin.uri:
